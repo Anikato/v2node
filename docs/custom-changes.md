@@ -32,6 +32,7 @@
 | 15 | 2026-11-18 | 修改 | Go 依赖和 Xray-core | 内核 | 从既有 V2Board 兼容版同步到上游 5c2360f，保留 UniProxy 和 SpeedLimit | 中 | 维护 V2Board 配置及用户同步契约 |
 | 16 | 2026-11-18 | 修改 | script、README.md | 安装源 | 锁定 Anikato V2Board 发行标签，校验安装包，移除原版安装计数和防火墙菜单 | 中 | 安装和升级只读取明确的兼容标签 |
 | 17 | 2026-11-18 | 修改 | 发版工作流 | 发版 | 手动可指定已发布标签，检出并上传对应安装包 | 低 | 发布源与当前分支独立 |
+| 18 | 2026-12-04 | 新增 | `script/install.sh` | 节点管理 | 为 V2Board 管理命令加独立数字菜单，不使用上游菜单或安装遥测 | 低 | 保留本地菜单，以现有子命令为后端 |
 
 ## Git 远程
 
@@ -40,7 +41,7 @@ origin     https://github.com/Anikato/v2node.git
 upstream   https://github.com/wyx2685/v2node.git
 ```
 
-兼容版从 `v2board-compat` 分支打标签。创建对应发行页后，可用 `gh workflow run release.yml --ref v2board-compat -f release_tag=v0.4.7.anikato.v2board.1` 构建并上传安装包。面板安装脚本使用固定标签和对应的包校验值。
+兼容版从 `v2board-compat` 分支打标签。发布 GitHub Release 会触发对应标签的构建并上传安装包。也可用 `gh workflow run release.yml --ref v2board-compat -f release_tag=v0.4.7.anikato.v2board.2` 手动触发。面板安装脚本使用固定标签和对应的包校验值。
 
 ## 上游同步检查清单
 

@@ -2,7 +2,7 @@
 # Shared installer and node manager for the V2Board (UniProxy) release.
 set -euo pipefail
 
-readonly version=v0.4.7.anikato.v2board.1
+readonly version=v0.4.7.anikato.v2board.2
 readonly repository=Anikato/v2node
 readonly config_dir=/etc/v2node
 readonly config_file="$config_dir/config.json"
@@ -14,7 +14,53 @@ fail() { printf '%s\n' "$*" >&2; exit 1; }
 usage() {
     printf '%s\n' "V2Board v2node $version" \
         '首次安装：bash install.sh --api-host URL --node-id ID --api-key KEY' \
+        '交互管理：在终端直接运行 v2node，或运行 v2node menu' \
         '节点管理：v2node install|update|update_shell|uninstall|version|start|stop|restart|status|log|enable|disable|config|generate'
+}
+
+# LOCAL: Keep the numeric menu as a frontend to the V2Board-only commands.
+show_menu() {
+    local choice action
+    while true; do
+        printf '\n%s\n' "V2Board v2node $version 管理菜单"
+        printf '%s\n' \
+            '  0. 修改节点配置' \
+            '  2. 更新节点程序（当前兼容版本）' \
+            '  4. 启动 v2node' \
+            '  5. 停止 v2node' \
+            '  6. 重启 v2node' \
+            '  7. 查看服务状态' \
+            '  8. 查看服务日志' \
+            '  9. 启用开机自启' \
+            ' 10. 取消开机自启' \
+            ' 11. 查看节点版本' \
+            ' 14. 退出'
+
+        if ! read -r -p '请选择操作编号: ' choice; then
+            printf '\n'
+            return 0
+        fi
+        case "$choice" in
+            0) action=config ;;
+            2) action=update ;;
+            4) action=start ;;
+            5) action=stop ;;
+            6) action=restart ;;
+            7) action=status ;;
+            8) action=log ;;
+            9) action=enable ;;
+            10) action=disable ;;
+            11) action=version ;;
+            14) return 0 ;;
+            *) printf '%s\n' '请输入菜单中列出的编号。' >&2; continue ;;
+        esac
+
+        if "$BASH" "${BASH_SOURCE[0]}" "$action"; then
+            :
+        else
+            printf 'v2node %s 执行失败（退出码 %d）。\n' "$action" "$?" >&2
+        fi
+    done
 }
 
 service_action() {
@@ -224,6 +270,8 @@ if [[ "${1:-}" == --help || "${1:-}" == -h ]]; then usage; exit 0; fi
 
 if [[ "${0##*/}" == v2node ]]; then
     case "${1:-}" in
+        menu|'')
+            if [[ -t 0 && -t 1 ]]; then show_menu; else usage; fi ;;
         install|update) shift; install_release "$@" ;;
         update_shell) update_manager ;;
         uninstall) uninstall ;;
